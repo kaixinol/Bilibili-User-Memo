@@ -15,14 +15,13 @@ function markActive(): void {
   resetIdleTimer();
 }
 
-document.addEventListener("pointerdown", markActive, {
-  capture: true,
-  passive: true,
-});
-document.addEventListener("wheel", markActive, {
-  capture: true,
-  passive: true,
-});
+// 键盘搜索 / 粘贴同样会换掉整批结果 DOM，只认指针活动会让扫描在结果更新后停摆。
+for (const event of ["pointerdown", "wheel", "keydown", "input"] as const) {
+  document.addEventListener(event, markActive, {
+    capture: true,
+    passive: true,
+  });
+}
 
 resetIdleTimer();
 

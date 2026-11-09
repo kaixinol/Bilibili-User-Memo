@@ -4,11 +4,17 @@ import type {
   RawRule,
 } from "@/core/rules/rule-types";
 import { config } from "@/core/rules/rules";
+import { stripBiliLocale } from "@/utils/bili-url";
 
 export function getMatchedRuleConfigs(
   currentUrl = location.href,
 ): RawConfig[] {
-  return config.filter((entry) => entry.urlPattern.test(currentUrl));
+  const strippedUrl = stripBiliLocale(currentUrl);
+  const candidates =
+    strippedUrl === currentUrl ? [currentUrl] : [currentUrl, strippedUrl];
+  return config.filter((entry) =>
+    candidates.some((url) => entry.urlPattern.test(url)),
+  );
 }
 
 export function getMatchedRules(currentUrl = location.href): RawRule[] {

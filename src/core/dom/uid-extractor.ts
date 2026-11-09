@@ -5,6 +5,7 @@
  * 仅供脚本内部规则/注入逻辑使用；外部调用需自行校验目标页面的 DOM 假设。
  */
 
+import { BILI_LOCALE_SEGMENT } from "@/utils/bili-url";
 import { logger } from "@/utils/logger.ts";
 
 const DIRECT_UID_ATTRS = [
@@ -13,7 +14,10 @@ const DIRECT_UID_ATTRS = [
   "data-oid",
 ] as const;
 const DYNAMIC_ITEM_SELECTOR = "div.bili-dyn-item__main";
-export const SPACE_UID_REGEX = /(?:space\.bilibili\.com|www\.bilibili\.com\/list)\/(\d+)/;
+const OPTIONAL_LOCALE = `(?:${BILI_LOCALE_SEGMENT})?`;
+export const SPACE_UID_REGEX = new RegExp(
+  `(?:space\\.bilibili\\.com\\/${OPTIONAL_LOCALE}|www\\.bilibili\\.com\\/${OPTIONAL_LOCALE}list\\/)(\\d+)`,
+);
 
 function _normalizeUid(value: unknown): string | null {
   if (value === null || value === undefined) return null;

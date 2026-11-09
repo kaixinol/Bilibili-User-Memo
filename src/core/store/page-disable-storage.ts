@@ -1,3 +1,4 @@
+import { stripBiliLocale } from "@/utils/bili-url";
 import { getGmValue, setGmValue } from "@/utils/gm-storage.ts";
 
 const DISABLED_PAGE_SCOPES_KEY = "disabledPageScopes";
@@ -16,7 +17,7 @@ function wildcardToRegExp(pattern: string): RegExp {
 }
 
 function normalizeTargetUrl(rawUrl: string): string {
-  const url = new URL(rawUrl);
+  const url = new URL(stripBiliLocale(rawUrl));
   return `${url.origin}${url.pathname}`;
 }
 
@@ -43,7 +44,7 @@ function saveDisabledPageScopes(patterns: string[]) {
 }
 
 export function getCurrentPageScopePattern(rawUrl = location.href): string {
-  const url = new URL(rawUrl);
+  const url = new URL(stripBiliLocale(rawUrl));
   const firstPathSegment = url.pathname.split("/").filter(Boolean)[0];
 
   if (!firstPathSegment) {

@@ -1,10 +1,19 @@
 import type { BiliUser } from "../types";
+import { SPACE_UID_REGEX } from "../dom/uid-extractor";
 import { syncRenderedNodeState } from "./rendered-node";
 import {
   getAllTrackedEntries,
   getTrackedElementsForIds,
   isElementDirectText,
 } from "./render-index";
+
+// 索引可能滞后于 B 站复用/重排的节点，刷新前用当前 href 确认归属，
+// 否则会把旧 uid 的备注写到已经属于别人的卡片上。
+function belongsToUid(node: HTMLElement, uid: string): boolean {
+  const href = node.closest("a")?.getAttribute("href") ?? "";
+  const match = href.match(SPACE_UID_REGEX);
+  return !match || match[1] === uid;
+}
 
 function refreshRenderedNode(
   node: HTMLElement,
@@ -36,7 +45,11 @@ export function refreshRenderedMemoNodes(
     changedIdSet.forEach((uid) => {
       const nodes = uidNodeMap.get(uid) || [];
       const user = userMap.get(uid);
-      nodes.forEach((node) => refreshRenderedNode(node, user, displayMode));
+      nodes.forEach((node) => {
+        if (belongsToUid(node, uid)) {
+          refreshRenderedNode(node, user, displayMode);
+        }
+      });
     });
     return;
   }
@@ -45,6 +58,10 @@ export function refreshRenderedMemoNodes(
   const entries = getAllTrackedEntries();
   entries.forEach(([uid, nodes]) => {
     const user = userMap.get(uid);
-    nodes.forEach((node) => refreshRenderedNode(node, user, displayMode));
+    nodes.forEach((node) => {
+      if (belongsToUid(node, uid)) {
+        refreshRenderedNode(node, user, displayMode);
+      }
+    });
   });
 }

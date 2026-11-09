@@ -11,6 +11,9 @@ importers:
 
   .:
     dependencies:
+      '@alpinejs/intersect':
+        specifier: ^3.17.5
+        version: 3.17.5
       '@alpinejs/persist':
         specifier: ^3.17.5
         version: 3.17.5
@@ -33,6 +36,9 @@ importers:
       '@types/alpinejs':
         specifier: ^3.17.0
         version: 3.17.0
+      '@types/alpinejs__intersect':
+        specifier: ^3.13.4
+        version: 3.13.4
       '@types/alpinejs__persist':
         specifier: ^3.17.0
         version: 3.17.0
@@ -80,6 +86,9 @@ importers:
         version: 4.1.12(@types/node@26.6.5)(vite@8.3.5(@types/node@26.6.5)(terser@5.51.2))
 
 packages:
+
+  '@alpinejs/intersect@3.17.5':
+    resolution: {integrity: sha512-ajnUJjrx3ygix9uLW0xx4TPzegBNi2cJEVA/Z2kEoqKR5fANXSKcVzWc3NyYO0Fi1DZ0aPYQ3esXIDSNCbQdBw==}
 
   '@alpinejs/persist@3.17.5':
     resolution: {integrity: sha512-hH1UmIXgakz93pHFif5a6N0HLRO2237l7i0xvS7cpxV47WLJv8+1hAiWABjKZA2VQuWEghXMvYFjtoOLihP5PQ==}
@@ -485,6 +494,9 @@ packages:
 
   '@types/alpinejs@3.17.0':
     resolution: {integrity: sha512-sVgCM7bI/tUiHZVpDTsx/UBhcck3WSed21CeraITFDL16nGJI/wCVEGCYu7QWtI9+/D2Ripx9wGXoSzQSDog6A==}
+
+  '@types/alpinejs__intersect@3.13.4':
+    resolution: {integrity: sha512-yoX6WO7AleeULOQvPz7rrx7FJmu6l033bM7QiGcWyvZjqF2KIut99ByUZO6OWUQuYmbRjxsKthGiUYNaAywHiA==}
 
   '@types/alpinejs__persist@3.17.0':
     resolution: {integrity: sha512-8fyCAXRdNEA32fZJ2cPQAtHMr5Sj36tJi7DKHyUHOk8Mk4LbW3wqygJtmg2ln4/LCKevI6AFyLQ2+QI7rGiRNg==}
@@ -1741,6 +1753,8 @@ packages:
 
 snapshots:
 
+  '@alpinejs/intersect@3.17.5': {}
+
   '@alpinejs/persist@3.17.5': {}
 
   '@babel/code-frame@7.29.7':
@@ -2008,6 +2022,10 @@ snapshots:
   '@standard-schema/spec@1.1.0': {}
 
   '@types/alpinejs@3.17.0': {}
+
+  '@types/alpinejs__intersect@3.13.4':
+    dependencies:
+      '@types/alpinejs': 3.17.0
 
   '@types/alpinejs__persist@3.17.0':
     dependencies:

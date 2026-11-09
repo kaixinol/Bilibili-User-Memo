@@ -5,6 +5,12 @@
   width: 100%;
 }
 
+/* 卡片占位：x-if 为 false 时 .user-box 不在 DOM 中，
+   用 min-height 对齐卡片高度，保证滚动条与网格布局不跳动。 */
+.card-sentinel {
+  min-height: 72px;
+}
+
 .panel-empty-state {
   grid-column: 1 / -1;
   display: flex;

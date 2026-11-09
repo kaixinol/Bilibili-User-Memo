@@ -218,11 +218,27 @@
           x-show="$store.userList.hasLoadedUsers"
           class="panel-users-list"
         >
+          <!--
+            渐进式渲染：每张卡片先以极轻量的 sentinel（仅一个 ready 布尔）占位，
+            滚入视口时再 x-if 渲染真正的卡片（含 5 个 x-data）。
+            500 张卡启动时只需初始化 500 个轻量作用域而非 2500 个，避免首屏阻塞。
+            刻意不把 5 个 x-data 合并成一个：它们各自封装独立的局部 UI 状态
+            （avatarEditor/copyableUid/uidFixLink/memoEditor），合并会牺牲
+            可读性与关注点分离，而本方案已通过延迟初始化解决性能问题。
+          -->
           <template
             x-for="user in $store.userList.users"
             :key="user.id"
           >
-            ${boxTemplate}
+            <div
+              class="card-sentinel"
+              x-data="{ ready: false }"
+              x-intersect="ready = true"
+            >
+              <template x-if="ready">
+                ${boxTemplate}
+              </template>
+            </div>
           </template>
 
           <div

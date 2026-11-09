@@ -1,5 +1,6 @@
 import Alpine from "alpinejs";
 import persist from "@alpinejs/persist";
+import intersect from "@alpinejs/intersect";
 import { initMainPanel } from "@/features/panel/panel";
 import { initPageInjection } from "@/core/injection/injector";
 import { GM_registerMenuCommand } from "$";
@@ -28,6 +29,7 @@ import { logger } from "./utils/logger";
     logger.info(`当前比上个 Tag 超前了 ${commitsAhead} 个提交 (版本: ${__VERSION__})`);
   }
   Alpine.plugin(persist);
+  Alpine.plugin(intersect);
 
   if (__IS_DEBUG__) {
     window.$biliMemoAlpine = Alpine;

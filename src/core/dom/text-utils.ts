@@ -104,7 +104,7 @@ export function formatDisplayName(
   displayMode: number,
 ): string {
   const nickname = (user?.nickname || fallbackName || "").trim();
-  const memo = (user?.memo || "").trim();
+  const memo = user?.memo || "";
 
   if (!memo) return nickname;
 

@@ -189,6 +189,15 @@ const rawConfig: RawConfig[] = [
         }
     },
     {
+        urlPattern: USER_SPACE_DYNAMIC,
+        rule: {
+            name: "个人空间动态-悬停用户卡",
+            styleScope: StyleScope.Minimal,
+            aSelector: "a.bili-user-profile-view__info__uname",
+            container: "div.bili-user-profile",
+        }
+    },
+    {
         urlPattern:
             /^https:\/\/message\.bilibili\.com\/(?:[^#]*)?(?:#\/)?(?:reply|love|at)(?:\/|$)/,
         rule: {

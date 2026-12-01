@@ -312,6 +312,24 @@ p a[href*='space.bilibili.com'], /* 动态主页 */
                 return uid === undefined || uid === null ? null : String(uid);
             },
         }
+    },
+    {
+        urlPattern: OLD_DYNAMIC_PAGE,
+        rule: {
+            name: "投票-关注人",
+            styleScope: StyleScope.Minimal,
+            aSelector: ".user-list.expanded > .user-li .user-name > span",
+            container: "#bp-app",
+            uidResolver: el => {
+                const row = el.closest(".user-li");
+                const rows = row?.parentElement;
+                if (!row || !rows) return null;
+                const index = Array.prototype.indexOf.call(rows.children, row);
+                const users = (el.closest(".my-followee") as any)?.__vue__?.$props?.userList;
+                const uid = users?.[index]?.uid;
+                return uid === undefined || uid === null ? null : String(uid);
+            },
+        }
     }, {
         urlPattern: /^https:\/\/search\.bilibili\.com\/(all|live|upuser)/,
         rule: {

@@ -3,6 +3,7 @@ import { SPACE_UID_REGEX } from "../dom/uid-extractor";
 import { syncRenderedNodeState } from "./rendered-node";
 import {
   getAllTrackedEntries,
+  getElementDisplayResolver,
   getTrackedElementsForIds,
   isElementDirectText,
 } from "./render-index";
@@ -24,6 +25,7 @@ function refreshRenderedNode(
   syncRenderedNodeState(node, user, originalName, displayMode, {
     isEditableWrapper: node.classList.contains("editable-textarea"),
     directText: isElementDirectText(node),
+    displayTextResolver: getElementDisplayResolver(node),
   });
 }
 

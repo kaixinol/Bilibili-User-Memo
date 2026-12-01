@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { BiliUser } from "@/core/types";
 import { syncRenderedNodeState } from "@/core/render/rendered-node";
+import {
+  getElementDisplayResolver,
+  setElementDisplayResolver,
+} from "@/core/render/render-index";
+import { preserveMentionDisplay } from "@/core/dom/text-utils";
 
-function fakeEl(title = "") {
+function fakeEl(title = "", textContent = "") {
   return {
     title,
-    textContent: "",
+    textContent,
     classList: { toggle() {} },
   } as unknown as HTMLElement;
 }
@@ -80,5 +85,32 @@ describe("syncRenderedNodeState — 详细备注 title", () => {
 
     render(el, user("备注B"));
     expect(el.textContent).toBe("nick(备注B)");
+  });
+});
+
+describe("syncRenderedNodeState — displayTextResolver", () => {
+  it("keeps @ prefix and trailing space for mention display", () => {
+    const el = fakeEl("", "@name ");
+    syncRenderedNodeState(el, user("备注"), "@name", 2, {
+      displayTextResolver: preserveMentionDisplay,
+    });
+    expect(el.textContent).toBe("@nick(备注) ");
+  });
+
+  it("does not invent @ when raw text has none", () => {
+    const el = fakeEl("", "name ");
+    syncRenderedNodeState(el, user("备注"), "name", 2, {
+      displayTextResolver: preserveMentionDisplay,
+    });
+    expect(el.textContent).toBe("nick(备注) ");
+  });
+
+  it("resolver survives the refresh path", () => {
+    const el = fakeEl("", "@name ");
+    setElementDisplayResolver(el, preserveMentionDisplay);
+    syncRenderedNodeState(el, user("备注"), "@name", 2, {
+      displayTextResolver: getElementDisplayResolver(el),
+    });
+    expect(el.textContent).toBe("@nick(备注) ");
   });
 });

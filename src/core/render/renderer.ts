@@ -1,5 +1,5 @@
 import type { BiliUser, ElementMeta } from "../types";
-import type { PageRule } from "@/core/rules/rule-types";
+import type { DisplayTextResolverFn, PageRule } from "@/core/rules/rule-types";
 import { StyleScope } from "@/core/rules/rules";
 import { resolveRuleTextTarget } from "../dom/text-utils";
 import { userStore } from "../store/store";
@@ -7,7 +7,10 @@ import { enterEditMode } from "./editor";
 import { ensureStylesForElement } from "../style/style-manager";
 import { logger } from "@/utils/logger";
 import { syncElementMeta, syncRenderedNodeState } from "./rendered-node";
-import { setElementDirectText } from "./render-index";
+import {
+  setElementDirectText,
+  setElementDisplayResolver,
+} from "./render-index";
 import { markOwnedElement } from "../dom/owned-node";
 import { hasTextSelectionInside } from "../dom/selection";
 import { fontSizeCache } from "@/utils/cache";
@@ -60,11 +63,12 @@ export async function injectMemoRenderer(
         meta,
         displayMode,
         rule.directText === true,
+        rule.displayTextResolver,
       );
     case StyleScope.Editable:
       return renderEditable(el, user, rule, meta, displayMode);
     default:
-      logger.warn(`⚠️ 不支持的样式作用域: ${rule.styleScope}`);
+      logger.warn("⚠️ 不支持的样式作用域");
       return false;
   }
 }
@@ -75,15 +79,18 @@ function renderMinimal(
   meta: ElementMeta,
   displayMode: number,
   directText = false,
+  displayTextResolver?: DisplayTextResolverFn,
 ): boolean {
   if (!element) return false;
 
   ensureStylesForElement(element);
-  syncRenderedNodeState(element, user, meta.originalName, displayMode, { directText });
+  syncRenderedNodeState(element, user, meta.originalName, displayMode, {
+    directText,
+    displayTextResolver,
+  });
   syncElementMeta(element, meta);
-  // 刷新路径（dom-refresh）拿不到 rule，用内存标记把 directText 传下去，
-  // 否则 displayMode/备注变化后刷新会退回 textContent 把子元素吞掉
   setElementDirectText(element, directText);
+  setElementDisplayResolver(element, displayTextResolver);
 
   if (user.memo && !middleClickBound.has(element)) {
     middleClickBound.add(element);

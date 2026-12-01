@@ -1,4 +1,5 @@
 import type { BiliUser, ElementMeta } from "../types";
+import type { DisplayTextResolverFn } from "../rules/rule-types";
 import { formatDisplayName } from "../dom/text-utils";
 import { trackRenderedElement } from "./render-index";
 import { logger } from "@/utils/logger";
@@ -7,6 +8,7 @@ interface RenderedNodeOptions {
   isEditableWrapper?: boolean;
   /** 只替换直接子文本节点，保留子元素（SVG/图标等）。 */
   directText?: boolean;
+  displayTextResolver?: DisplayTextResolverFn;
 }
 
 const MEMO_DETAIL_LABEL = "详细备注：";
@@ -74,7 +76,11 @@ export function syncRenderedNodeState(
   displayMode: number,
   options: RenderedNodeOptions = {},
 ) {
-  const text = formatDisplayName(user, originalName, displayMode);
+  const formatted = formatDisplayName(user, originalName, displayMode);
+  const text = options.displayTextResolver?.({
+    rawText: el.textContent ?? "",
+    formatted,
+  }) ?? formatted;
   if (options.directText && getDirectTextNodes(el).length > 0) {
     if (getDirectText(el) !== text) {
       setDirectText(el, text);
@@ -88,7 +94,7 @@ export function syncRenderedNodeState(
     !options.isEditableWrapper &&
     user?.memo &&
     user.memo !== originalName &&
-    text !== originalName,
+    formatted !== originalName,
   );
   el.classList.toggle("bili-memo-tag", isMemoTag);
 

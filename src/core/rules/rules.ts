@@ -4,6 +4,7 @@ import {
     getOpusAuthorUid,
     getUidFromVueInstance,
 } from "@/core/dom/uid-extractor";
+import { preserveMentionDisplay } from "@/core/dom/text-utils";
 import { type RawConfig, StyleScope } from "./rule-types";
 
 export { StyleScope, } from "./rule-types";
@@ -16,6 +17,7 @@ const NEW_DYNAMIC_OPUS_ONE = /^https:\/\/www\.bilibili\.com\/opus\/\d+/
 const USER_SPACE_DYNAMIC = /^https:\/\/space\.bilibili\.com\/\d+\/dynamic/;
 const DYNAMIC_PAGE = /^https:\/\/t\.bilibili\.com\/(?:\?[^#]*)?$/;
 const OLD_DYNAMIC_PAGE = /^https:\/\/t\.bilibili\.com\/\d+(?:\?[^#]*)?(?:#.*)?$/;
+
 const rawConfig: RawConfig[] = [
     {
         urlPattern: VIDEO_REG,
@@ -215,7 +217,8 @@ const rawConfig: RawConfig[] = [
 p a[href*='space.bilibili.com'], /* 动态主页 */
 [data-type='at'] /* 个人主页/动态页面的at */
 `,
-            container: ["div.bili-dyn-content", "div.opus-module-content"]
+            container: ["div.bili-dyn-content", "div.opus-module-content"],
+            displayTextResolver: preserveMentionDisplay,
         }
     },
     // 弹出层规则
@@ -315,11 +318,11 @@ span.bili-live-card__info--author/* live/直播间 */`,
         }
     }, {
         urlPattern: VIDEO_REG,
-        rule: { name: "视频简介-提及", styleScope: StyleScope.Minimal, aSelector: '.basic-desc-info a.mention-user' }
+        rule: { name: "视频简介-提及", styleScope: StyleScope.Minimal, aSelector: '.basic-desc-info a.mention-user', displayTextResolver: preserveMentionDisplay }
     },
     {
         urlPattern: VIDEO_REG,
-        rule: { name: "视频-提及", styleScope: StyleScope.Minimal, aSelector: 'a[data-type="mention"]' }
+        rule: { name: "视频-提及", styleScope: StyleScope.Minimal, aSelector: 'a[data-type="mention"]', displayTextResolver: preserveMentionDisplay }
     }, {
         urlPattern: /https:\/\/www\.bilibili\.com\/history/,
         rule: {

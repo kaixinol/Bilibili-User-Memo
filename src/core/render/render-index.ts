@@ -1,3 +1,5 @@
+import type { DisplayTextResolverFn } from "../rules/rule-types";
+
 /**
  * 内存索引：UID → 渲染元素集合
  *
@@ -12,6 +14,7 @@ const elementUidMap = new WeakMap<HTMLElement, string>();
 // 记录元素是否用 directText 渲染（只替换直接子文本节点，保留 SVG 等子元素）。
 // 刷新路径（dom-refresh）拿不到 rule，靠这里把该 bit 带到 refresh，避免退回 textContent 吞子元素。
 const elementDirectTextMap = new WeakMap<HTMLElement, boolean>();
+const elementDisplayResolverMap = new WeakMap<HTMLElement, DisplayTextResolverFn>();
 
 /**
  * 追踪已渲染元素。在 syncElementMeta 设置 UID 时调用。
@@ -52,6 +55,20 @@ export function setElementDirectText(el: HTMLElement, directText: boolean): void
 /** 读取元素的 directText 渲染标记。 */
 export function isElementDirectText(el: HTMLElement): boolean {
   return elementDirectTextMap.get(el) === true;
+}
+
+export function setElementDisplayResolver(
+  el: HTMLElement,
+  resolver?: DisplayTextResolverFn,
+): void {
+  if (resolver) elementDisplayResolverMap.set(el, resolver);
+  else elementDisplayResolverMap.delete(el);
+}
+
+export function getElementDisplayResolver(
+  el: HTMLElement,
+): DisplayTextResolverFn | undefined {
+  return elementDisplayResolverMap.get(el);
 }
 
 /**

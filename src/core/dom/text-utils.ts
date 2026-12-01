@@ -1,5 +1,6 @@
 import type { BiliUser } from "../types";
 import type {
+  DisplayTextContext,
   PageRule,
 } from "@/core/rules/rule-types";
 import { containerSelectorList } from "@/core/injection/rule-runtime";
@@ -104,26 +105,28 @@ export function formatDisplayName(
 ): string {
   const nickname = (user?.nickname || fallbackName || "").trim();
   const memo = (user?.memo || "").trim();
-  const mentionPrefix = fallbackName.trim().startsWith("@") ? "@" : "";
-  const withMentionPrefix = (value: string) =>
-    mentionPrefix && !value.startsWith(mentionPrefix)
-      ? `${mentionPrefix}${value}`
-      : value;
 
-  if (!memo) return withMentionPrefix(nickname);
+  if (!memo) return nickname;
 
   switch (displayMode) {
     case 0:
-      return withMentionPrefix(nickname);
+      return nickname;
     case 1:
-      return `${withMentionPrefix(memo)}(${nickname})`;
+      return `${memo}(${nickname})`;
     case 2:
-      return `${withMentionPrefix(nickname)}(${memo})`;
+      return `${nickname}(${memo})`;
     case 3:
-      return withMentionPrefix(memo);
+      return memo;
     default:
-      return withMentionPrefix(nickname);
+      return nickname;
   }
+}
+
+export function preserveMentionDisplay({ rawText, formatted }: DisplayTextContext): string {
+  const leading = rawText.match(/^\s*/)?.[0] ?? "";
+  const trailing = rawText.match(/\s*$/)?.[0] ?? "";
+  const prefix = rawText.trimStart().startsWith("@") && !formatted.startsWith("@") ? "@" : "";
+  return `${leading}${prefix}${formatted}${trailing}`;
 }
 
 type InputElement = HTMLInputElement | HTMLTextAreaElement;

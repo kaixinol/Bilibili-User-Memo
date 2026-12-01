@@ -16,7 +16,7 @@ function markActive(): void {
 }
 
 // 键盘搜索 / 粘贴同样会换掉整批结果 DOM，只认指针活动会让扫描在结果更新后停摆。
-for (const event of ["pointerdown", "wheel", "keydown", "input"] as const) {
+for (const event of ["pointerdown", "wheel", "keydown", "input", "mouseover"] as const) {
   document.addEventListener(event, markActive, {
     capture: true,
     passive: true,

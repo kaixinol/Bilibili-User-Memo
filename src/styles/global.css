@@ -90,7 +90,7 @@ input {
   --memo-textarea-color: var(--custom-font-color, black);
   --memo-textarea-bg: var(--glass);
   --memo-textarea-border-color: var(--overlay);
-  --memo-input-color: initial;
+  --memo-input-color: var(--text-main);
 }
 
 /* Dark Theme：所有暗色适配都收敛在 html.dark 作用域内（仅覆盖变量） */

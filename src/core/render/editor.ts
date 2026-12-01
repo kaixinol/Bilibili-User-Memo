@@ -29,12 +29,9 @@ export function enterEditMode(targetElement: HTMLElement, user: BiliUser) {
   if (detectedFontSize) {
     input.style.setProperty('--auto-detected-font-size', detectedFontSize);
   }
-  // 2. 挂载
-  // 为了不破坏布局，我们隐藏目标元素，在同级插入 input
-  const parent = targetElement.parentElement;
-  if (!parent) return;
-  targetElement.style.display = "none";
-  parent.insertBefore(input, targetElement.nextSibling);
+  // 2. 挂载：input 叠在 wrapper 内部，wrapper 留在文档流里占位，右侧图标不会移动
+  targetElement.classList.add("is-editing");
+  targetElement.appendChild(input);
   input.focus();
 
   // 3. 状态保存闭包let exited = false;
@@ -47,7 +44,7 @@ export function enterEditMode(targetElement: HTMLElement, user: BiliUser) {
     const newValue = input.value.trim();
 
     input.remove();
-    targetElement.style.display = "";
+    targetElement.classList.remove("is-editing");
 
     if (shouldSave && (forceSave || newValue !== currentMemo)) {
       // BiliFix 联动双信号：href 改写成 /list/<UID>（可能被 B 站重渲染冲掉）；
@@ -87,13 +84,7 @@ export function enterEditMode(targetElement: HTMLElement, user: BiliUser) {
   input.addEventListener("keydown", handleKeyDown);
   input.addEventListener("blur", () => saveAndExit(true)); // 失去焦点自动保存
   input.addEventListener("click", (e) => e.stopPropagation());
-  function autoResize(input: HTMLInputElement) {
-    input.style.width = "0px";
-    input.style.width = input.scrollWidth + 1 + "px";
-  }
-
   input.addEventListener("input", () => {
-    validateInputLength(input); autoResize(input);
+    validateInputLength(input);
   });
-  autoResize(input);
 }

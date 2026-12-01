@@ -1,11 +1,16 @@
 .editable-textarea {
+  box-sizing: border-box;
   font-size: var(--auto-detected-font-size, 13px);
-  min-width: 4ic;
+  height: max(21px, calc(1em + 6px));
+  line-height: max(19px, calc(1em + 4px));
+  min-height: max(21px, calc(1em + 6px));
+  min-width: 2ic;
   width: fit-content;
   color: var(--memo-textarea-color);
   margin-right: 8px;
   padding: 0 6px;
   display: inline-block;
+  position: relative;
   white-space: nowrap;
   background: var(--memo-textarea-bg);
   border: none;
@@ -27,18 +32,26 @@
   }
 }
 
-.editable-textarea,
-.bili-memo-input {
-  box-sizing: border-box;
-  height: max(21px, calc(1em + 6px));
-  line-height: max(19px, calc(1em + 4px));
-  min-height: max(21px, calc(1em + 6px));
+.editable-textarea.is-editing {
+  color: transparent;
+  text-shadow: none;
 }
 
 .bili-memo-input {
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  /* 宽高都跟着 wrapper 走：右侧图标不位移，进出编辑态时文字也不跳位 */
+  width: 100%;
+  height: max(21px, calc(1em + 6px));
+
   background: var(--bg-main);
   border: 1px solid var(--primary-color);
   font-size: var(--auto-detected-font-size, 13px);
+  min-height: 0;
+  line-height: inherit;
   padding: 0 4px;
   margin: 0;
   border-radius: 4px;

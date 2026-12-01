@@ -79,6 +79,14 @@ export function getMidFromLiveUpItem(el: Element | null | undefined): string | n
   return _normalizeUid(list?.find((i: any) => i.link && href.startsWith(i.link))?.mid);
 }
 
+export function getMidFromReactionItem(el: Element | null | undefined): string | null {
+  const item = el?.closest(".reaction-item") as any;
+  return (
+    _normalizeUid(item?.__vue__?._props?.data?.mid) ||
+    _normalizeUid(item?.__vue__?.$options?.propsData?.data?.mid)
+  );
+}
+
 function _getAttr(el: Element, name: string): string | null {
   return _normalizeUid(el.getAttribute(name));
 }

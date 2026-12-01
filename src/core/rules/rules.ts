@@ -1,5 +1,6 @@
 import {
     getMidFromLiveUpItem,
+    getMidFromReactionItem,
     getMidFromVueProps,
     getOpusAuthorUid,
     getUidFromVueInstance,
@@ -307,6 +308,16 @@ p a[href*='space.bilibili.com'], /* 动态主页 */
             styleScope: StyleScope.Minimal,
             aSelector: 'span[data-module="desc"]',
             container: "div.bili-dyn-interaction__item",
+        }
+    },
+    {
+        urlPattern: OLD_DYNAMIC_PAGE,
+        rule: {
+            name: "动态详情-赞与转发",
+            styleScope: StyleScope.Minimal,
+            aSelector: ".reaction-item__name",
+            directText: true,
+            uidResolver: getMidFromReactionItem,
         }
     },
     {

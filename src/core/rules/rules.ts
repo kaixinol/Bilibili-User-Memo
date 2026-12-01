@@ -299,6 +299,19 @@ p a[href*='space.bilibili.com'], /* 动态主页 */
             aSelector: 'span[data-module="desc"]',
             container: "div.bili-dyn-interaction__item",
         }
+    },
+    {
+        urlPattern: OLD_DYNAMIC_PAGE,
+        rule: {
+            name: "投票-发起人",
+            styleScope: StyleScope.Minimal,
+            aSelector: ".row.main-info .vote-creator > .vote-user-name",
+            container: "#bp-app",
+            uidResolver: el => {
+                const uid = (el.closest(".vote-info-wrapper") as any)?.__vue__?.$props?.uid;
+                return uid === undefined || uid === null ? null : String(uid);
+            },
+        }
     }, {
         urlPattern: /^https:\/\/search\.bilibili\.com\/(all|live|upuser)/,
         rule: {

@@ -3,7 +3,7 @@ import type {
   DisplayTextContext,
   PageRule,
 } from "@/core/rules/rule-types";
-import { containerSelectorList } from "@/core/injection/rule-runtime";
+import { containerSelectorList } from "@/core/rules/container-selector";
 import { logger } from "@/utils/logger";
 
 function readPreferredText(node: HTMLElement | null): string | null {

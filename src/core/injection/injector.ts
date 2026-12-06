@@ -18,9 +18,9 @@ import type { ScanScope } from "./scan-scope";
 import {
   buildMergedSelector,
   buildRuleSelector,
-  containerSelectorList,
   getMatchedRules,
 } from "./rule-runtime";
+import { containerSelectorList } from "@/core/rules/container-selector";
 import { RemoteChangeBuffer } from "./remote-change-buffer";
 import { delay, nextFrame, waitUntil } from "@/utils/scheduler";
 import {

@@ -4,6 +4,7 @@ import type {
   RawRule,
 } from "@/core/rules/rule-types";
 import { config } from "@/core/rules/rules";
+import { expandContainer } from "@/core/rules/container-selector";
 import { stripBiliLocale } from "@/utils/bili-url";
 
 export function getMatchedRuleConfigs(
@@ -24,14 +25,6 @@ export function getMatchedRules(currentUrl = location.href): RawRule[] {
 
 function buildRuleSelector(rule: PageRule): string | null {
   return rule.aSelector || rule.textSelector || null;
-}
-
-function expandContainer(container?: string | string[]): string[] {
-  return container ? (Array.isArray(container) ? container : [container]) : [];
-}
-
-export function containerSelectorList(container?: string | string[]): string {
-  return expandContainer(container).join(", ");
 }
 
 export function buildMergedSelector(rules: PageRule[]): string | null {

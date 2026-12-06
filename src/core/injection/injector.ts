@@ -22,7 +22,7 @@ import {
   getMatchedRules,
 } from "./rule-runtime";
 import { RemoteChangeBuffer } from "./remote-change-buffer";
-import { nextFrame, waitUntil } from "@/utils/scheduler";
+import { delay, nextFrame, waitUntil } from "@/utils/scheduler";
 import {
   describeElementForDiagnostics,
   getLatestScan,
@@ -31,6 +31,11 @@ import {
   recordRuleApplyDiagnostic,
   recordRuleScanDiagnostic,
 } from "@/utils/perf-diagnostics";
+
+const VUE_WAIT_ATTEMPTS = 4;
+const VUE_WAIT_TIMEOUT_MS = 5000;
+const VUE_WAIT_GAP_MS = 500;
+const VUE_POLL_INTERVAL_MS = 100;
 
 class PageInjector {
   private domReady = false;
@@ -51,7 +56,7 @@ class PageInjector {
     this.urlMonitor = createUrlMonitor(() => this.handleUrlChange());
     this.urlMonitor.start();
     this.onDomReady(async () => {
-      await this.waitForBiliEnvironment();
+      if (!(await this.waitForBiliEnvironment())) return;
       await nextFrame();
       this.domReady = true;
       this.handleUrlChange();
@@ -133,6 +138,7 @@ class PageInjector {
   }
 
   private handleUrlChange() {
+    if (!this.domReady) return;
     void syncSpaceProfile();
 
     this.matchedRules = getMatchedRules();
@@ -316,18 +322,38 @@ class PageInjector {
     });
   }
 
-  private async waitForBiliEnvironment(): Promise<void> {
+  private async waitForBiliEnvironment(): Promise<boolean> {
     const isVueReady = () => {
       const app = document.getElementById("app");
       return !!app?.__vue__ || !!app?.__vue_app__;
     };
-    const ready = await waitUntil(isVueReady, {
-      timeoutMs: 5000,
-    }); // 不等待的话，会卡死Bilibili加载
-    logger.debug("Bilibili Vue 环境就绪:", ready);
-    if (!ready) {
-      logger.warn("等待 Bilibili Vue 环境超时，继续初始化页面注入");
+    const startedAt = Date.now();
+    for (let attempt = 1; attempt <= VUE_WAIT_ATTEMPTS; attempt += 1) {
+      const ready = await waitUntil(isVueReady, {
+        intervalMs: VUE_POLL_INTERVAL_MS,
+        timeoutMs: VUE_WAIT_TIMEOUT_MS,
+      }); // 不等待的话，会卡死Bilibili加载
+      if (ready) {
+        logger.debug(`Bilibili Vue 环境就绪（第 ${attempt} 轮）`);
+        return true;
+      }
+      logger.warn(
+        `等待 Bilibili Vue 环境超时（第 ${attempt}/${VUE_WAIT_ATTEMPTS} 轮）`,
+      );
+      if (attempt < VUE_WAIT_ATTEMPTS) await delay(VUE_WAIT_GAP_MS);
     }
+
+    const app = document.getElementById("app");
+    logger.error("[injector] 等待 Bilibili Vue 环境失败，已跳过页面注入", {
+      attempts: VUE_WAIT_ATTEMPTS,
+      waitedMs: Date.now() - startedAt,
+      readyState: document.readyState,
+      hasApp: Boolean(app),
+      hasVue2: Boolean(app?.__vue__),
+      hasVue3: Boolean(app?.__vue_app__),
+      url: location.href,
+    });
+    return false;
   }
 }
 

@@ -468,10 +468,6 @@
   &::-webkit-scrollbar-thumb {
     background: var(--border-main);
     border-radius: 10px;
-
-    &:hover {
-      background: var(--border-main);
-    }
   }
 }
 

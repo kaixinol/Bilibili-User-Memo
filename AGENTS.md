@@ -15,6 +15,12 @@ pnpm lint         # eslint + stylelint + tsc --noEmit
 pnpm test         # vitest run
 ```
 
+## Commits
+
+- Check https://gitmoji.dev/ before committing, and use its emoji **code** as the prefix (`:bug:`, `:lipstick:`), not a literal emoji.
+- Subject in imperative English; add a body only when the code is hard to follow or the context is worth recovering later — usually omit it.
+- Wrap tokens markdown would eat (`__x__`, `<uid>`) in backticks.
+
 ## Architecture (one-liner)
 
 URL-matched rules → DOM scanning/injection → render memo as Minimal (CSS class on original element) or Editable (wrapper `<span>` inserted after original element).

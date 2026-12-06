@@ -177,7 +177,7 @@
     box-shadow: var(--shadow-elevated);
 
     /* 暗色：展开的 UID 浮层用反色文字，与浮层底色拉开对比 */
-    html.dark & {
+    html.bili-memo-dark & {
       color: var(--text-inverse);
     }
   }

@@ -5,7 +5,6 @@ import "@/styles/panel.css";
 import "@/styles/global.css";
 import "@/styles/box.css";
 import { createPanelPrefsStore } from "./panel-prefs";
-import { getUserListStore } from "./panel-core";
 import { registerUserStore } from "./user-list-store";
 import { markOwnedElement } from "@/core/dom/owned-node";
 import { registerPanelComponents } from "./panel-components";
@@ -15,10 +14,7 @@ export function initMainPanel() {
 
   registerUserStore();
   if (!Alpine.store("panelPrefs")) {
-    Alpine.store(
-      "panelPrefs",
-      createPanelPrefsStore({ getUserListStore }),
-    );
+    Alpine.store("panelPrefs", createPanelPrefsStore());
   }
   registerPanelComponents();
 

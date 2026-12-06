@@ -11,7 +11,7 @@ input {
 
 /*
  * 主题令牌：亮色为默认值。
- * 暗色主题不散落在各组件里，而是统一在文件末尾 html.dark 作用域内覆盖变量，
+ * 暗色主题不散落在各组件里，而是统一在文件末尾 html.bili-memo-dark 作用域内覆盖变量，
  * 组件只消费语义变量，无需关心当前主题。
  */
 
@@ -51,7 +51,7 @@ input {
   /* 原生控件配色（滚动条 / 表单控件 / 颜色选择器） */
   --color-scheme: light;
 
-  /* --- 语义令牌：暗色时由 html.dark 统一翻转 --- */
+  /* --- 语义令牌：暗色时由 html.bili-memo-dark 统一翻转 --- */
 
   /* 卡片 / 窗口 / 浮层 / 表单控件 */
   --surface-bg: var(--bg-main);
@@ -93,9 +93,9 @@ input {
   --memo-input-color: var(--text-main);
 }
 
-/* Dark Theme：所有暗色适配都收敛在 html.dark 作用域内（仅覆盖变量） */
+/* Dark Theme：所有暗色适配都收敛在 html.bili-memo-dark 作用域内（仅覆盖变量） */
 
-html.dark {
+html.bili-memo-dark {
   /* 基础色板 */
   --bg-main: #18181b;
   --bg-sub: #202024;

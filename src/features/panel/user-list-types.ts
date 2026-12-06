@@ -18,7 +18,6 @@ export interface UserListStore {
   /** 卡片是否通过当前筛选（用于 x-show，避免重建 DOM） */
   isUserVisible(userId: string): boolean;
   getDetailMatch(userId: string): DetailMatch | null;
-  isDark: boolean;
   fuzzySearchEnabled: boolean;
   silentAvatarUpdate: boolean;
   preloadAllCards: boolean;

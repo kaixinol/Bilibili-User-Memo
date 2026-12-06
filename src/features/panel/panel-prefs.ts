@@ -1,25 +1,34 @@
-import type { UserListStore } from "./user-list-types";
 import { persistWithGmStorage } from "@/utils/gm-storage";
 import { promptText, showAlert } from "./dialogs";
 import {
   applyCustomFontColor,
-  applyTheme,
   getResolvedCustomFontColor,
   validateMemoCss,
 } from "./custom-css";
+import {
+  applyTheme,
+  readStoredThemeMode,
+  resolveThemeDark,
+  THEME_MODE_KEY,
+  watchBiliTheme,
+  type ThemeMode,
+} from "./theme-mode";
 import { setCustomMemoCss } from "@/core/injection/injector";
 
 export interface PanelPrefsStore {
   initialized: boolean;
   openText: string;
   closeText: string;
-  isDark: boolean;
+  themeMode: ThemeMode;
   customFontColor: string;
   customMemoCss: string;
   cssStatus: string;
   showAdvancedCss: boolean;
   init(): void;
+  /** 左键：深/浅互切；自动模式下按当前解析结果取反 */
   toggleTheme(): void;
+  /** 中键：回到自动，跟随 B 站主题 */
+  resetTheme(): void;
   editToggleText(isOpen: boolean): void;
   onCustomColorInput(): void;
   clearCustomColor(): void;
@@ -28,18 +37,15 @@ export interface PanelPrefsStore {
   saveMemoCss(): void;
 }
 
-interface PanelPrefsDeps {
-  getUserListStore: () => UserListStore;
-}
-
-export function createPanelPrefsStore({
-  getUserListStore,
-}: PanelPrefsDeps): PanelPrefsStore {
+export function createPanelPrefsStore(): PanelPrefsStore {
   return {
     initialized: false,
     openText: persistWithGmStorage("panelPrefs:toggle.openText", "UvU"),
     closeText: persistWithGmStorage("panelPrefs:toggle.closeText", "UwU"),
-    isDark: persistWithGmStorage("panelPrefs:theme.isDark", false),
+    themeMode: persistWithGmStorage<ThemeMode>(
+      THEME_MODE_KEY,
+      readStoredThemeMode(),
+    ),
     customFontColor: persistWithGmStorage("panelPrefs:style.customFontColor", ""),
     customMemoCss: persistWithGmStorage("panelPrefs:style.customMemoCss", ""),
     cssStatus: "",
@@ -49,8 +55,8 @@ export function createPanelPrefsStore({
       if (this.initialized) return;
       this.initialized = true;
 
-      applyTheme(this.isDark);
-      getUserListStore().isDark = this.isDark;
+      applyTheme(this.themeMode);
+      watchBiliTheme(() => applyTheme(this.themeMode));
       const cssVarColor = getResolvedCustomFontColor();
       this.customFontColor = this.customFontColor || cssVarColor;
       applyCustomFontColor(this.customFontColor);
@@ -58,9 +64,13 @@ export function createPanelPrefsStore({
     },
 
     toggleTheme() {
-      this.isDark = !this.isDark;
-      getUserListStore().isDark = this.isDark;
-      applyTheme(this.isDark);
+      this.themeMode = resolveThemeDark(this.themeMode) ? "light" : "dark";
+      applyTheme(this.themeMode);
+    },
+
+    resetTheme() {
+      this.themeMode = "auto";
+      applyTheme(this.themeMode);
     },
 
     editToggleText(isOpen: boolean) {

@@ -198,7 +198,6 @@ export function createUserListStore(): InternalUserListStore {
     removeUser(userId: string) {
       userStore.removeUser(userId);
     },
-    isDark: persistWithGmStorage<boolean>("isDark", false),
     fuzzySearchEnabled: persistWithGmStorage("panelFuzzySearch", false),
     silentAvatarUpdate: persistWithGmStorage("panelSilentAvatarUpdate", false),
     preloadAllCards,

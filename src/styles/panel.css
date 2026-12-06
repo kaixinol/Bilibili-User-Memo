@@ -234,20 +234,7 @@
   }
 }
 
-/* 主题图标：亮色显示太阳、暗色显示月亮，完全由 html.dark 决定 */
-.theme-icon-sun {
-  html.dark & {
-    display: none;
-  }
-}
-
-.theme-icon-moon {
-  display: none;
-
-  html.dark & {
-    display: block;
-  }
-}
+/* 主题图标（自动/太阳/月亮）的显隐交给 Alpine 的 x-show，取决于 themeMode */
 
 [x-cloak] {
   display: none !important;
@@ -371,7 +358,7 @@
   }
 
   /* 暗色：搜索框描边加粗，避免深色背景上边框被"吃掉" */
-  html.dark & {
+  html.bili-memo-dark & {
     border-width: 2px;
   }
 }

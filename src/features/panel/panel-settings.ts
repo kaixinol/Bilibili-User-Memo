@@ -4,6 +4,7 @@ import {
   getUserListStore,
   getPanelPrefsStore,
 } from "./panel-core";
+import type { ThemeMode } from "./theme-mode";
 
 export function registerPanelSettings() {
   Alpine.data("panelSettings", () => ({
@@ -48,8 +49,22 @@ export function registerPanelSettings() {
         dialog.close();
       }
     },
+    get themeMode(): ThemeMode {
+      return getPanelPrefsStore().themeMode;
+    },
+    get themeTitle(): string {
+      const mode = getPanelPrefsStore().themeMode;
+      const label =
+        mode === "auto" ? "自动（跟随 B 站）" : mode === "dark" ? "深色" : "浅色";
+      return `主题：${label}\n左键切换深色/浅色\n中键恢复自动`;
+    },
     toggleTheme() {
       getPanelPrefsStore().toggleTheme();
+    },
+    handleThemeMouseDown(event: MouseEvent) {
+      if (event.button !== 1) return;
+      event.preventDefault();
+      getPanelPrefsStore().resetTheme();
     },
     onCustomColorInput() {
       getPanelPrefsStore().onCustomColorInput();

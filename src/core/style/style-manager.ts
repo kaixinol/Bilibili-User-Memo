@@ -9,27 +9,6 @@ GLOBAL_STYLE_SHEET.replaceSync(allStyle);
 
 // 用户自定义样式表（初始为空）
 let CUSTOM_MEMO_STYLE_SHEET: CSSStyleSheet | null = null;
-let customCssText = "";
-
-// 跨 realm 的 document 不能 adopt 主文档的 constructed stylesheet，只能各自挂 <style>
-const FRAME_STYLE_ID = "bili-memo-frame-style";
-const frameStyleRoots = new Set<Document>();
-
-function refreshFrameStyles() {
-  frameStyleRoots.forEach((root) => ensureFrameStyleSheets(root));
-}
-
-function ensureFrameStyleSheets(root: Document) {
-  frameStyleRoots.add(root);
-  let style = root.getElementById(FRAME_STYLE_ID) as HTMLStyleElement | null;
-  if (!style) {
-    style = root.createElement("style");
-    style.id = FRAME_STYLE_ID;
-    (root.head ?? root.documentElement)?.appendChild(style);
-  }
-  const css = `${allStyle}\n${customCssText}`;
-  if (style.textContent !== css) style.textContent = css;
-}
 
 const MEMO_STYLE_TARGET_SELECTOR =
   ".bili-memo-tag, .editable-textarea, .bili-memo-input";
@@ -66,8 +45,6 @@ export function ensureStylesForElement(target: HTMLElement) {
   const root = target.getRootNode();
   if (root instanceof ShadowRoot || root instanceof Document) {
     ensureMemoStyleSheets(root);
-  } else if (root?.nodeType === 9) {
-    ensureFrameStyleSheets(root as Document);
   }
 }
 
@@ -94,8 +71,6 @@ export function setCustomMemoCss(css: string): {
     }
 
     CUSTOM_MEMO_STYLE_SHEET.replaceSync(nextCss);
-    customCssText = nextCss;
-    refreshFrameStyles();
   } catch (error) {
     const message =
       error instanceof Error ? error.message : `未知错误: ${String(error)}`;

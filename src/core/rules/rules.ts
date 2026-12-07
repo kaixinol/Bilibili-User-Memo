@@ -231,6 +231,7 @@ p a[href*='space.bilibili.com'], /* 动态主页 */
 `,
             container: ["div.bili-dyn-content", "div.opus-module-content"],
             displayTextResolver: preserveMentionDisplay,
+            directText: true
         }
     },
     // 弹出层规则

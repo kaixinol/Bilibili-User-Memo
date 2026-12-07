@@ -35,16 +35,42 @@ function getDirectTextNodes(el: HTMLElement): Text[] {
 }
 
 function getDirectText(el: HTMLElement): string {
-  return getDirectTextNodes(el)
+  const target = resolveDirectTextTarget(el) ?? el;
+  return getDirectTextNodes(target)
     .map((n) => n.textContent ?? "")
     .join("")
     .trim();
 }
 
-/** 只替换直接子文本节点，保留子元素（SVG 等）。与 directText 提取对称。 */
+/**
+ * directText 的读写目标。自己带直接文本节点就是自己；文本全在子元素里时往下沉一层
+ * （B 站的 `@提及` 有 `<a><span>@名字</span></a>` 这种形态）。
+ * 返回 null 表示多个子元素都带文本，猜不出该写哪个，交给调用方按老办法处理。
+ */
+function resolveDirectTextTarget(el: HTMLElement): HTMLElement | null {
+  let current: HTMLElement | null = el;
+  while (current) {
+    if (getDirectTextNodes(current).length > 0) return current;
+    // 没有子元素就没有会被毁掉的东西，直接写 textContent
+    if (current.childElementCount === 0) return current;
+    const holders: HTMLElement[] = Array.from(current.children).filter(
+      (child): child is HTMLElement => (child.textContent ?? "").trim().length > 0,
+    );
+    if (holders.length !== 1) return null;
+    current = holders[0];
+  }
+  return null;
+}
+
+/** 只替换文本节点，保留子元素（SVG 等）。与 directText 提取对称。 */
 function setDirectText(el: HTMLElement, text: string): boolean {
-  const nodes = getDirectTextNodes(el);
-  if (nodes.length === 0) return false;
+  const target = resolveDirectTextTarget(el);
+  if (!target) return false;
+  const nodes = getDirectTextNodes(target);
+  if (nodes.length === 0) {
+    target.textContent = text;
+    return true;
+  }
   nodes[0].textContent = text;
   for (let i = 1; i < nodes.length; i++) nodes[i].remove();
   return true;
@@ -81,9 +107,10 @@ export function syncRenderedNodeState(
     rawText: el.textContent ?? "",
     formatted,
   }) ?? formatted;
-  if (options.directText && getDirectTextNodes(el).length > 0) {
-    if (getDirectText(el) !== text) {
-      setDirectText(el, text);
+  if (options.directText) {
+    if (getDirectText(el) !== text && !setDirectText(el, text)) {
+      warnIfClobbersChildren(el, text);
+      el.textContent = text;
     }
   } else if (el.textContent !== text) {
     warnIfClobbersChildren(el, text);

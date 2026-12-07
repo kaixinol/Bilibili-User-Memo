@@ -4,6 +4,7 @@ import {
     getMidFromVueProps,
     getOpusAuthorUid,
     getUidFromVueInstance,
+    SPACE_UID_REGEX,
 } from "@/core/dom/uid-extractor";
 import { preserveMentionDisplay } from "@/core/dom/text-utils";
 import { type RawConfig, StyleScope } from "./rule-types";
@@ -194,10 +195,24 @@ const rawConfig: RawConfig[] = [
     {
         urlPattern: USER_SPACE_DYNAMIC,
         rule: {
-            name: "个人空间动态-悬停用户卡",
+            name: "个人空间动态-点赞-悬停",
             styleScope: StyleScope.Minimal,
             aSelector: "a.bili-user-profile-view__info__uname",
             container: "div.bili-user-profile",
+        }
+    },
+    // <bili-user-profile> 的昵称在 shadow DOM 里（#title > a#name），uid 只在同根 #avatar 的 href 上
+    {
+        urlPattern: COMMON_REG,
+        rule: {
+            name: "悬停用户卡-评论组件",
+            styleScope: StyleScope.Minimal,
+            aSelector: "a#name",
+            container: "#title",
+            uidResolver: el => {
+                const href = el.closest("#view")?.querySelector("a#avatar")?.getAttribute("href");
+                return href?.match(SPACE_UID_REGEX)?.[1] ?? null;
+            },
         }
     },
     {

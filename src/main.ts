@@ -17,9 +17,16 @@ import {
   isCurrentPageDisabled,
 } from "@/core/store/page-disable-storage";
 import { showAlert } from "@/features/panel/dialogs";
+import { VOTE_PAGE } from "@/core/rules/rules";
 import { logger } from "./utils/logger";
 
+// @noframes 已去掉，每个 bilibili frame 都会跑一份：只有投票弹窗需要（space → t.bilibili.com 跨域，
+// 父页面读不到它的 DOM），而且只跑注入 —— 面板 / 菜单 / 调试器都留在宿主页面。
 (async () => {
+  if (window.top !== window.self) {
+    if (VOTE_PAGE.test(location.href)) initPageInjection();
+    return;
+  }
   const isPureTag = !__VERSION__.includes('-dev.');
 
   if (isPureTag) {

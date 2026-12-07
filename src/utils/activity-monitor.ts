@@ -1,5 +1,8 @@
 const IDLE_TIMEOUT_MS = 3_000;
 
+// 投票弹窗这类 frame 没有稳定的用户交互，闲置暂停会让后加载的内容永远注入不了
+const suspendOnIdle = window.top === window.self;
+
 let idle = false;
 let idleTimer: number | null = null;
 
@@ -26,6 +29,6 @@ for (const event of ["pointerdown", "wheel", "keydown", "input", "mouseover"] as
 resetIdleTimer();
 
 export const activityMonitor = {
-  isIdle: () => idle,
+  isIdle: () => suspendOnIdle && idle,
   markActive,
 };

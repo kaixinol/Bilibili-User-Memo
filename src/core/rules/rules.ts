@@ -18,6 +18,8 @@ const NEW_DYNAMIC_OPUS_ONE = /^https:\/\/www\.bilibili\.com\/opus\/\d+/
 const USER_SPACE_DYNAMIC = /^https:\/\/space\.bilibili\.com\/\d+\/dynamic/;
 const DYNAMIC_PAGE = /^https:\/\/t\.bilibili\.com\/(?:\?[^#]*)?$/;
 const OLD_DYNAMIC_PAGE = /^https:\/\/t\.bilibili\.com\/\d+(?:\?[^#]*)?(?:#.*)?$/;
+// 投票弹窗的 iframe（space 页打开它时是跨域，扫描只能由 frame 自己跑）
+export const VOTE_PAGE = /^https:\/\/t\.bilibili\.com\/vote\//;
 
 const rawConfig: RawConfig[] = [
     {
@@ -321,7 +323,7 @@ p a[href*='space.bilibili.com'], /* 动态主页 */
         }
     },
     {
-        urlPattern: OLD_DYNAMIC_PAGE,
+        urlPattern: VOTE_PAGE,
         rule: {
             name: "投票-发起人",
             styleScope: StyleScope.Minimal,
@@ -329,12 +331,12 @@ p a[href*='space.bilibili.com'], /* 动态主页 */
             container: "#bp-app",
             uidResolver: el => {
                 const uid = (el.closest(".vote-info-wrapper") as any)?.__vue__?.$props?.uid;
-                return uid === undefined || uid === null ? null : String(uid);
+                return uid ? String(uid) : null;
             },
         }
     },
     {
-        urlPattern: OLD_DYNAMIC_PAGE,
+        urlPattern: VOTE_PAGE,
         rule: {
             name: "投票-关注人",
             styleScope: StyleScope.Minimal,
@@ -347,7 +349,7 @@ p a[href*='space.bilibili.com'], /* 动态主页 */
                 const index = Array.prototype.indexOf.call(rows.children, row);
                 const users = (el.closest(".my-followee") as any)?.__vue__?.$props?.userList;
                 const uid = users?.[index]?.uid;
-                return uid === undefined || uid === null ? null : String(uid);
+                return uid ? String(uid) : null;
             },
         }
     }, {

@@ -324,7 +324,8 @@ class PageInjector {
 
   private async waitForBiliEnvironment(): Promise<boolean> {
     const isVueReady = () => {
-      const app = document.getElementById("app");
+      const app =
+        document.getElementById("app") ?? document.getElementById("bp-app");
       return !!app?.__vue__ || !!app?.__vue_app__;
     };
     const startedAt = Date.now();

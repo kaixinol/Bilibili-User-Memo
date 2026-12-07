@@ -7,9 +7,8 @@ export const THEME_MODE_KEY = "panelPrefs:theme.mode";
 const LEGACY_IS_DARK_KEY = "panelPrefs:theme.isDark";
 const THEME_CLASS = "bili-memo-dark";
 
-/** B 站切换主题的方式是替换 head 里的主题样式表，深色主题的链接就是唯一真相 */
-const BILI_DARK_SELECTOR =
-  "html:has(link#__css-map__[href*='/bili-theme/dark.css'])";
+/** 主题表目录有 `bili-theme/` 和 `laputa-css/` 两套，按文件名匹配 */
+const BILI_DARK_SELECTOR = "html:has(link#__css-map__[href*='dark.css'])";
 
 /** 老版本只有 isDark 布尔值：true 曾是用户主动选的深色，false 视作未表态 */
 export function readStoredThemeMode(): ThemeMode {

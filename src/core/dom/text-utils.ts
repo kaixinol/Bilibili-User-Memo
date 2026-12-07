@@ -122,10 +122,15 @@ export function formatDisplayName(
   }
 }
 
+// \s 不含零宽字符（U+200B 属 Cf），B 站会在 @提及 末尾带一个，得原样留着
+const LEADING_EDGE = /^[\s\p{Cf}]*/u;
+const TRAILING_EDGE = /[\s\p{Cf}]*$/u;
+
 export function preserveMentionDisplay({ rawText, formatted }: DisplayTextContext): string {
-  const leading = rawText.match(/^\s*/)?.[0] ?? "";
-  const trailing = rawText.match(/\s*$/)?.[0] ?? "";
-  const prefix = rawText.trimStart().startsWith("@") && !formatted.startsWith("@") ? "@" : "";
+  const leading = rawText.match(LEADING_EDGE)?.[0] ?? "";
+  const rest = rawText.slice(leading.length);
+  const trailing = rest.match(TRAILING_EDGE)?.[0] ?? "";
+  const prefix = rest.startsWith("@") && !formatted.startsWith("@") ? "@" : "";
   return `${leading}${prefix}${formatted}${trailing}`;
 }
 

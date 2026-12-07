@@ -97,6 +97,14 @@ describe("syncRenderedNodeState — displayTextResolver", () => {
     expect(el.textContent).toBe("@nick(备注) ");
   });
 
+  it("keeps the zero-width space Bilibili appends after a mention", () => {
+    const el = fakeEl("", "@name \u200b");
+    syncRenderedNodeState(el, user("备注"), "@name", 2, {
+      displayTextResolver: preserveMentionDisplay,
+    });
+    expect(el.textContent).toBe("@nick(备注) \u200b");
+  });
+
   it("does not invent @ when raw text has none", () => {
     const el = fakeEl("", "name ");
     syncRenderedNodeState(el, user("备注"), "name", 2, {
